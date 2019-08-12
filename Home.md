@@ -73,6 +73,8 @@ You can alter the config in two ways.
 2. Globally: add "entity installers" to the `entityInstallers` directive of `booyah.go()`. These functions are called before the game engine is started, and allow for adding new entities directly to the root config. For example, the music player `Jukebox` and `FxMachine` use this system.
 
 Since new entities are given access to the same config (copy by reference), it is important to not alter the config directly in an entity, as this could change things for all entities, in unexpected ways.
+
+Too see the other properties that are present in the default config, search `rootConfig` in `booyah.js`. 
  
 
 ## TODO
