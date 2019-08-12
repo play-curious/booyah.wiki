@@ -15,7 +15,14 @@ The folder structure for a Booyah game is the following:
 * `booyah/` - The Booyah engine is contained as a subdirectory rather than in `node_modules/`, to help in developing it quickly. 
 * `src/` All the JS source files. By default, `game.js` is imported and run. 
 * `images/` - All images files, as well as any spritesheet definitions.
-
+* `audio/fx/` - Sound effect files, in MP3 format. 
+* `audio/music/` - Music files, in MP3 format. Music and sound fx are treated slightly differently in Booyah.
+* `fonts/` - Font assets in WOFF and WOFF2 formats. Fonts are loaded with CSS.
+* `text/` - Text assets, in JSON format.
+* `video/` - Video assets, in MP4 format.
+* `build/` - A version of the game without modules, built with the Rollup tool through gulp.
+* `dist/` - A minimized version of the game, created with gulp.
+ 
 ## TODO
 
 	installation
