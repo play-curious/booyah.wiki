@@ -64,11 +64,22 @@ All entities derive from the `Entity` class in the `entity` module. The base cla
 
 For convenience, an entity can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
 
+### Config 
 
+An entity's `config` is what is provided to it during the setup phase. It is a read-only object containing the assets, a link to the renderer, the directives provided to Booyah by the `booyah.go()` function, etc. Perhaps the most commonly used property of `config` is `config.container`, a `PIXI.Container` of the parent entity. Entities will add graphics to this container during setup, and remove them during teardown.
+
+You can alter the config in two ways. 
+1. Locally: To add to the config of child entities, you can use the 2nd argument to `ParallelEntity.addEntity(entity, config)`, or simply call `setup()` of child entities with an altered config.
+2. Globally: add "entity installers" to the `entityInstallers` directive of `booyah.go()`. These functions are called before the game engine is started, and allow for adding new entities directly to the root config. For example, the music player `Jukebox` and `FxMachine` use this system.
+
+Since new entities are given access to the same config (copy by reference), it is important to not alter the config directly in an entity, as this could change things for all entities, in unexpected ways.
+ 
 
 ## TODO
 	what's in `options` and `config`?
 	transitions set by requestedTransition
+
+        the go() function
 
 	guide to different entities
 		state machine
