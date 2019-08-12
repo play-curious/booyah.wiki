@@ -42,19 +42,33 @@ In addition to what Prettier enforces, there are a few standards that we enforce
 We try to use the latest standard of ECMAScript to its full advantage, relying on Babel and core.js to make these features work for older browsers. 
 
 We also rely heavily on the following libraries:
-* [PIXI.js](https://www.pixijs.com/) for 2D graphics. It's awesome! 
-* Howler.js
-* Underscore.js
-* FontObserver
+* [PIXI.js](https://www.pixijs.com/) for 2D graphics using WebGL. It's awesome! 
+* In turn, PIXI.js relies on [ResourceLoader](http://englercj.github.io/resource-loader/) to preload assets and [EventEmitter3](https://github.com/primus/eventemitter3) to send events, so we use those as well.
+* [Howler.js](https://howlerjs.com/) to load and play sounds
+* [Underscore.js](https://underscorejs.org/) to do functional-style coding. 
+* [Font Face Observer](https://fontfaceobserver.com/) to check when fonts have been loaded correctly.
+
+
+## Entities
+
+Entities form the heart of the Booyah engine. The name "entity" can mean a lot of different things- for example Entity-Component Systems such as used by the popular game engine Unity are groups of components. But the meaning for Booyah is different. 
+
+In Booyah, entities control the input, output, logic, and timing within the game. They are the basic building blocks of the game code. They are structured in hierarchies/trees, so that some top-level entities will control lower-level ones. All entities go through the same lifecycle:
+
+* Construction - An entity is built using the constructor. Any options for how the entity works should be sent here. However the entity doesn't start "doing" anything yet, instead waiting for the next step.
+* Setup - `setup(config)` is called once, with a static configuration. This activates the entity- it do any graphical setup at this point, as well as subscribing to any events, etc. If the entity is done already, it can set `this.requestedTransition` at this point.
+* Update - `update(options)` is called zero, one, or many times. If the entity is "done", it should set `this.requestedTransition`.   
+* Teardown - `teardown(options)` is called once. This is the opposite of setup. The entity should remove any graphics, unsubscribe from any events (although those events subscribed to using `_on()` will automatically be unsubscribed), etc. The entity could be torn down because it asked, by setting `this.requestedTransition`, or because the parent entity decided to stop it. After teardown, the entity returns to the same state as is was after construction and before setup- i.e. ready to be setup and used again!
+
+All entities derive from the `Entity` class in the `entity` module. The base class does some error checking, such as detecting when `setup()` was called twice in a row. It stores the config sent to `setup(config)` as `this.config` and resets `this.requestedTransition`. Also, it provides the `_on()` and `_off()` methods for subscribing to events in such a way as to automatically unsubscribe on teardown.
+
+For convenience, an entity can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
+
 
 
 ## TODO
-
-	coding standards
-		ES6
-
-		libraries - heavy use of underscore.js
-
+	what's in `options` and `config`?
+	transitions set by requestedTransition
 
 	guide to different entities
 		state machine
