@@ -130,14 +130,14 @@ All entities have a property `requestedTransition`, that is set to `null` in set
 
 
 ## TODO
-    startup - the go() function
-      preloading and loading phases
+    signal
+    events
 
     guide to different entities
       state machine
 
-    signal
-    events
+    startup - the go() function
+      preloading and loading phases
 
     how to 
       graphics
