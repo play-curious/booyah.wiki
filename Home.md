@@ -111,7 +111,7 @@ To see the other properties that are present in the default config, search `root
 In contrast to `config`, the `options` are information provided to an entity at each frame, in the `update()` and `teardown()` methods. The options contain information specific to the frame itself:
 
 * `playTime` - Total amount of time (in ms) the game has been running, but not paused
-* `timeSinceStart` - Amount of time (in ms) since the entity has started. NOTE: This is currently only used correctly by the StateMachineEntity, and will later be changed to have each entity track the time it has run (#11).
+* `timeSinceStart` - Amount of time (in ms) since the entity has started. NOTE: This is currently only used correctly by the StateMachineEntity, and will later be changed to have each entity track the time it has run (see [issue #11](/drpepper/booyah/issues/11)).
 * `timeSinceLastFrame` - Time (in ms) since the last frame has executed. 
 * `timeScale` - The fraction of time between frames over the expected time, so a value of `1` when the game is running at 60 FPS, or less if the game is running slowly. Provided by [deltaTime in PIXI](https://pixijs.download/dev/docs/PIXI.Ticker.html#deltaTime)
 *  `gameState` - "playing" or "paused". Currently, the game state machine will not be executed when the game is paused, but other entities will be, such as the menu and jukebox.
