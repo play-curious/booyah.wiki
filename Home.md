@@ -159,6 +159,8 @@ In contrast to signals, events are not meant to be broadcast to all entities. In
       events (_on)
       use the URL to skip to correct scenes
       package with gulp
+      tween
+      common vector operations
 
     util.setupOptions()
 
