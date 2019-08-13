@@ -106,25 +106,25 @@ To see the other properties that are present in the default config, search `root
  
 
 ## TODO
-  what's in `options` and `config`?
-  transitions set by requestedTransition
+>   what's in `options` and `config`?
+>   transitions set by requestedTransition
 
-  startup - the go() function
-    preloading and loading phases
+>   startup - the go() function
+>     preloading and loading phases
 
-  guide to different entities
-    state machine
+>   guide to different entities
+>     state machine
 
 
-  how to 
-    graphics
-    fonts
-    sound fx
-    music
-    JSON files
-    events (_on)
-    use the URL to skip to correct scenes
-    package with gulp
-    integrate other JS libraries
+>   how to 
+>     graphics
+>     fonts
+>     sound fx
+>     music
+>     JSON files
+>     events (_on)
+>     use the URL to skip to correct scenes
+>     package with gulp
+>     integrate other JS libraries
 
-  util.setupOptions()
+>   util.setupOptions()
