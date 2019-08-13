@@ -133,13 +133,15 @@ All entities have a property `requestedTransition`, that is set to `null` in set
 
 ### Signals
 
-Besides the lifecycle we just described, entities can also receive _signals_ from parent entities. This is done by calling `onSignal(name, data)`. Currently the only signals defined are `"play"` and `"pause"`, so that an entity can stop playing sound, for example.
+Besides the lifecycle we just described, entities can also receive _signals_ from their parent entity. This is done by calling `onSignal(name, data)`. Currently the only signals defined are `"play"` and `"pause"`, so that an entity can stop playing sound, for example. The idea of signals is to send them to all the child entities, in a top-down manner.
 
 ### Events
 
 Another way for entities to communicate is through events. Events are sent using the [EventEmitter3](https://github.com/primus/eventemitter3) library, which is also used by PIXI. As a convenience, the base `Entity` class inherits from EventEmitter. 
 
 To broadcast events from within an entity, use the method `emit(event, ...)`. To listen to events from other event emitters, you can use the `_on(emitter, event, cb)` method. In addition to listening to the events, it will unsubscribe to the events on teardown (using `_off()`) and will call the provided function with `this` set to the entity instance.    
+
+In contrast to signals, events are not meant to be broadcast to all entities. Instead, they are a useful way for any entity to keep track of another, irregardless of their place within the entity hierarchy.
 
 
 ## TODO
