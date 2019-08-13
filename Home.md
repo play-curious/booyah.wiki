@@ -1,9 +1,18 @@
-Welome to the Booyah wiki. The goal is to document how to make games with Booyah.
+Welome to the Booyah wiki. Our goal with the wiki is to document how to make games with Booyah.  
 
+Booyah is a JavaScript game engine, optimized for mobile. 
 
 ## Getting Started
 
 Start by following the instructions in the Booyah README to initialize your projet directory and install dependencies.
+
+You will also need a local web server, since many browser features are disabled when loading files from the local file system. We recommend [nginx](https://www.nginx.com/), which is stable and fast, but many possibilities exist for each platform. 
+
+## Development cycle
+
+Booyah games are made so that they can run directly from the browser (assuming a modern browser that supports ES modules). Therefore the general cycle is write code, reload browser, test game. 
+
+For testing on mobile, the easiest is to point your mobile browser to your local web server. Tools like ngrok and serveo can help with this by exposing your local web server over a temporary internet gateway. 
 
 ## Folder structure
 
