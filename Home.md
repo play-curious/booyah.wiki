@@ -60,25 +60,28 @@ We also rely heavily on the following libraries:
 * [Underscore.js](https://underscorejs.org/) to do functional-style coding. 
 * [Font Face Observer](https://fontfaceobserver.com/) to check when fonts have been loaded correctly.
 
-
 ## Entities
 
 Entities form the heart of the Booyah engine. The name "entity" can mean a lot of different things- for example Entity-Component Systems such as used by the popular game engine Unity are groups of components. But the meaning for Booyah is different. 
 
 In Booyah, entities control the input, output, logic, and timing within the game. They are the building blocks of the game code. They are structured in hierarchies/trees, so that some top-level entities will control lower-level ones. In that way, they are _composable_- more complex entities are build out of less-complex ones. 
 
-Booyah manages the game loop, which basically involves calling the game code once every frame, aiming for 60 frames a second.
-
 All entities go through the same lifecycle:
 
-* Construction - An entity is built using the constructor. Any options for how the entity works should be sent here. However the entity doesn't start "doing" anything yet, instead waiting for the next step.
-* Setup - `setup(config)` is called once, with a static configuration. This activates the entity- it do any graphical setup at this point, as well as subscribing to any events, etc. If the entity is done already, it can set `this.requestedTransition` at this point.
+* Construction - An entity is built using the constructor. Any options for how the entity works should be sent here. However the entity doesn't start "doing" anything yet, instead waiting for the next step. At this point, we would call the entity _inactive_.
+* Setup - `setup(config)` is called once, with a static configuration. This makes the entity _active_ - it do any graphical setup at this point, as well as subscribing to any events, etc. If the entity is done already, it can set `this.requestedTransition` at this point.
 * Update - On subsequent frames, `update(options)` is called. Therefore it can be called zero times, one time, or during the whole game. If the entity is "done", it should set `this.requestedTransition`. 
-* Teardown - `teardown(options)` is called once. This is the opposite of setup. The entity should remove any graphics, unsubscribe from any events (although those events subscribed to using `_on()` will automatically be unsubscribed), etc. The entity could be torn down because it asked, by setting `this.requestedTransition`, or because the parent entity decided to stop it. After teardown, the entity returns to the same state as is was after construction and before setup- i.e. ready to be setup and used again!
+* Teardown - `teardown(options)` is called once. This is the opposite of setup. The entity should remove any graphics, unsubscribe from any events (although those events subscribed to using `_on()` will automatically be unsubscribed), etc. The entity could be torn down because it asked, by setting `this.requestedTransition`, or because the parent entity decided to stop it. After teardown, the entity returns to an _inactive_ state - the same  as it was after construction - ready to be setup and used again! Or perhaps the entity will not be used again, and garbage collected.
 
 All entities derive from the `Entity` class in the `entity` module. The base class does some error checking, such as detecting when `setup()` was called twice in a row. It stores the config sent to `setup(config)` as `this.config` and resets `this.requestedTransition`. Also, it provides the `_on()` and `_off()` methods for subscribing to events in such a way as to automatically unsubscribe on teardown.
 
 For convenience, an entity can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
+
+## Game loop
+
+Booyah manages the game loop, aiming for 60 frames a second. 
+
+On each frame, the game loop calls `update()` on the root entity, and then renders the PIXI scene.
 
 ### Root entity
 
