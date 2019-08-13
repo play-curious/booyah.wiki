@@ -12,14 +12,16 @@ You will also need a local web server, since many browser features are disabled 
 
 Booyah games are made so that they can run directly from the browser (assuming a modern browser that supports ES modules). Therefore the general cycle is write code, reload browser, test game. 
 
-For testing on mobile, the easiest is to point your mobile browser to your local web server. Tools like ngrok and serveo can help with this by exposing your local web server over a temporary internet gateway. 
+For testing on mobile, the easiest is to point your mobile browser to your local web server. Tools like ngrok and [serveo](https://serveo.net/) can help with this by exposing your local web server over a temporary internet gateway. 
+
+For production, we use the gulp tool to make the code accessible to less modern browsers. The build step removes the modules using rollup, and then the dist step minimizes the code.
 
 ## Folder structure
 
 The folder structure for a Booyah game is the following:
 
-* `index.html` - The HTML file containing the game. It has some template information (such as build time) that will be transformed by the gulp task "build". It has some social media information and analytics in it already, commented out by default.
-* `game.css` - A single CSS file, that handles resizing the game window correctly.
+* `index.html` - The HTML file containing the game. Point your browser here to start your game. It has some template information (such as build time) that will be transformed by the gulp task "build". It has some social media information and analytics in it already, commented out by default.
+* `game.css` - A single CSS file for formatting the HTML file. In particular, it handles resizing the game window correctly.
 * `package.json` - Used to install dependencies with NPM, and also to get information on the name of the game for the deployment task.
 * `booyah/` - The Booyah engine is contained as a subdirectory rather than in `node_modules/`, to help in developing it quickly. When we initialize a new game, we bring in the example files stored in `booyah/project_files/` as a starting point.
 * `src/` All the JS source files. By default, `game.js` is imported and run. 
@@ -45,10 +47,11 @@ In addition to what Prettier enforces, there are a few standards that we enforce
 * Case: Camel-case variables and class names.  Class names start with capital letters
 * Blank lines between functions and methods. Prettier will remove multiple blank lines. 
 * Private methods should start with an underscore. The same can be done with private variables.
+* Documentation: Document classes and methods using multiline comments like `/** ... */`. For the time being we have not chosen a standard document format, but it would be good to have generated documentation like what PIXI uses.
 
 ## Libraries
 
-We try to use the latest standard of ECMAScript to its full advantage, relying on Babel and core.js to make these features work for older browsers. 
+We try to use the latest standard of ECMAScript to our full advantage, relying on Babel and core.js to make these features work for older browsers. 
 
 We also rely heavily on the following libraries:
 * [PIXI.js](https://www.pixijs.com/) for 2D graphics using WebGL. It's awesome! 
@@ -62,48 +65,66 @@ We also rely heavily on the following libraries:
 
 Entities form the heart of the Booyah engine. The name "entity" can mean a lot of different things- for example Entity-Component Systems such as used by the popular game engine Unity are groups of components. But the meaning for Booyah is different. 
 
-In Booyah, entities control the input, output, logic, and timing within the game. They are the basic building blocks of the game code. They are structured in hierarchies/trees, so that some top-level entities will control lower-level ones. All entities go through the same lifecycle:
+In Booyah, entities control the input, output, logic, and timing within the game. They are the building blocks of the game code. They are structured in hierarchies/trees, so that some top-level entities will control lower-level ones. In that way, they are _composable_- more complex entities are build out of less-complex ones. 
+
+Booyah manages the game loop, which basically involves calling the game code once every frame, aiming for 60 frames a second.
+
+All entities go through the same lifecycle:
 
 * Construction - An entity is built using the constructor. Any options for how the entity works should be sent here. However the entity doesn't start "doing" anything yet, instead waiting for the next step.
 * Setup - `setup(config)` is called once, with a static configuration. This activates the entity- it do any graphical setup at this point, as well as subscribing to any events, etc. If the entity is done already, it can set `this.requestedTransition` at this point.
-* Update - `update(options)` is called zero, one, or many times. If the entity is "done", it should set `this.requestedTransition`.   
+* Update - On subsequent frames, `update(options)` is called. Therefore it can be called zero times, one time, or during the whole game. If the entity is "done", it should set `this.requestedTransition`. 
 * Teardown - `teardown(options)` is called once. This is the opposite of setup. The entity should remove any graphics, unsubscribe from any events (although those events subscribed to using `_on()` will automatically be unsubscribed), etc. The entity could be torn down because it asked, by setting `this.requestedTransition`, or because the parent entity decided to stop it. After teardown, the entity returns to the same state as is was after construction and before setup- i.e. ready to be setup and used again!
 
 All entities derive from the `Entity` class in the `entity` module. The base class does some error checking, such as detecting when `setup()` was called twice in a row. It stores the config sent to `setup(config)` as `this.config` and resets `this.requestedTransition`. Also, it provides the `_on()` and `_off()` methods for subscribing to events in such a way as to automatically unsubscribe on teardown.
 
 For convenience, an entity can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
 
+## Root
+
+At the base of the entity hierarchy is the `rootEntity`, created by Booyah during the startup process. It is a state machine entity, which we will cover later.
+
 ### Config 
 
-An entity's `config` is what is provided to it during the setup phase. It is a read-only object containing the assets, a link to the renderer, the directives provided to Booyah by the `booyah.go()` function, etc. Perhaps the most commonly used property of `config` is `config.container`, a `PIXI.Container` of the parent entity. Entities will add graphics to this container during setup, and remove them during teardown.
+An entity's `config` is what is provided to it during the setup phase. It is a read-only object containing static information about the game, links to assets and important entities. Perhaps the most commonly used property of `config` is `config.container`, a `PIXI.Container` of the parent entity. Entities will add graphics to this container during setup, and remove them during teardown.
+
+The `rootConfig`, created by Booyah and provided to root entity, contains the following properties:
+* `directives` - The configuration given to `booyah.go()`
+* `app` - The PIXI.js application object. 
+* `app.renderer` - The PIXI renderer, useful for getting the size of the game through `app.renderer.width` and `app.renderer.height`.
+* `app.loader` - The PIXI loader, contains all the image and video resources except those given to the preloader.
+* `preloader` - A Resource loader used to bootstrap the rest of the loading process. It contains only the resources necessary to show the loading screen.
+* `container` - The PIXI.Container in which we should put new graphical objects. At the root, this is the same as the PIXI stage. But other entities will change this reference to point to containers that they will put there. For example, a menu entity would create a container and overload this config option so that a child button entity would place its own graphics within the menu container.
 
 You can alter the config in two ways. 
 1. Locally: To add to the config of child entities, you can use the 2nd argument to `ParallelEntity.addEntity(entity, config)`, or simply call `setup()` of child entities with an altered config.
-2. Globally: add "entity installers" to the `entityInstallers` directive of `booyah.go()`. These functions are called before the game engine is started, and allow for adding new entities directly to the root config. For example, the music player `Jukebox` and `FxMachine` use this system.
+2. Globally: add "entity installers" to the `entityInstallers` directive of `booyah.go()`. These functions are called before the game engine is started, and allow for adding new entities as children of the rootEntity and put links to themselves in the root config. For example, the music player `Jukebox` and `FxMachine` use this system, so that you can call `this.config.jukebox.changeMusic()`.
 
 Since new entities are given access to the same config (copy by reference), it is important to not alter the config directly in an entity, as this could change things for all entities, in unexpected ways.
 
-Too see the other properties that are present in the default config, search `rootConfig` in `booyah.js`. 
+To see the other properties that are present in the default config, search `rootConfig` in `booyah.js`. 
  
 
 ## TODO
-	what's in `options` and `config`?
-	transitions set by requestedTransition
+  what's in `options` and `config`?
+  transitions set by requestedTransition
 
-        the go() function
+  startup - the go() function
+    preloading and loading phases
 
-	guide to different entities
-		state machine
+  guide to different entities
+    state machine
 
 
-	how to 
-		graphics
-		fonts
-		sound fx
-		music
-		JSON files
-		events (_on)
-		use the URL to skip to correct scenes
-		package with gulp
+  how to 
+    graphics
+    fonts
+    sound fx
+    music
+    JSON files
+    events (_on)
+    use the URL to skip to correct scenes
+    package with gulp
+    integrate other JS libraries
 
-  
+  util.setupOptions()
