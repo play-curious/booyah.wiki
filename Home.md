@@ -143,8 +143,6 @@ To broadcast events from within an entity, use the method `emit(event, ...)`. To
 
 
 ## TODO
-    events
-
     startup - the go() function
       preloading and loading phases
 
