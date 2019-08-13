@@ -80,13 +80,15 @@ All entities derive from the `Entity` class in the `entity` module. The base cla
 
 For convenience, an entity can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
 
-### Root
+### Root entity
 
 At the base of the entity hierarchy is the `rootEntity`, created by Booyah during the startup process. It is a state machine entity, which we will cover later.
 
 ### Config 
 
-An entity's `config` is what is provided to it during the setup phase. It is a read-only object containing static information about the game, links to assets and important entities. Perhaps the most commonly used property of `config` is `config.container`, a `PIXI.Container` of the parent entity. Entities will add graphics to this container during setup, and remove them during teardown.
+An entity's `config` is what is provided to it during the setup phase. It is a read-only object containing static information about the game, links to assets and important entities. Since it doesn't change for a given entity, it is provided to the entity only once, during setup. The base `Entity` class stores a reference to the config under `this.config`.
+
+Perhaps the most commonly used property of `config` is `config.container`, a `PIXI.Container` of the parent entity. Entities will add graphics to this container during setup, and remove them during teardown.
 
 The `rootConfig`, created by Booyah and provided to root entity, contains the following properties:
 * `directives` - The configuration given to `booyah.go()`
@@ -103,10 +105,25 @@ You can alter the config in two ways.
 Since new entities are given access to the same config (copy by reference), it is important to not alter the config directly in an entity, as this could change things for all entities, in unexpected ways.
 
 To see the other properties that are present in the default config, search `rootConfig` in `booyah.js`. 
+
+### Options
+
+In contrast to `config`, the `options` are information provided to an entity at each frame, in the `update()` and `teardown()` methods. The options contain information specific to the frame itself:
+
+* `playTime` - Total amount of time (in ms) the game has been running, but not paused
+* `timeSinceStart` - Amount of time (in ms) since the entity has started. NOTE: This is currently only used correctly by the StateMachineEntity, and will later be changed to have each entity track the time it has run (#11).
+* `timeSinceLastFrame` - Time (in ms) since the last frame has executed. 
+* `timeScale` - The fraction of time between frames over the expected time, so a value of `1` when the game is running at 60 FPS, or less if the game is running slowly. Provided by [deltaTime in PIXI](https://pixijs.download/dev/docs/PIXI.Ticker.html#deltaTime)
+*  `gameState` - "playing" or "paused". Currently, the game state machine will not be executed when the game is paused, but other entities will be, such as the menu and jukebox.
+
+Typically, an entity does not need to manipulate the options for child entities.
  
+### Transitions
+
+
+
 
 ## TODO
-    what's in `options` and `config`?
     transitions set by requestedTransition
 
     startup - the go() function
@@ -115,6 +132,8 @@ To see the other properties that are present in the default config, search `root
     guide to different entities
       state machine
 
+    signal
+    events
 
     how to 
       graphics
