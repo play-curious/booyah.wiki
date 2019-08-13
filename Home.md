@@ -131,9 +131,18 @@ A _transition_ is a mechanism for child entities to tell parent entities that th
 
 All entities have a property `requestedTransition`, that is set to `null` in setup. To request a transition, an entity sets transition to something "truthy" (e.g. `true`, "next", etc.). An entity can provide additional information in the transition. To do so, it should return an object like `{ name: string, params: object }`, where the name provides the name of the transition and parameters is an optional set of extra information. This information is used in particular by StateMachine to decide what state to move to next. 
 
+### Signals
+
+Besides the lifecycle we just described, entities can also receive _signals_ from parent entities. This is done by calling `onSignal(name, data)`. Currently the only signals defined are `"play"` and `"pause"`, so that an entity can stop playing sound, for example.
+
+### Events
+
+Another way for entities to communicate is through events. Events are sent using the [EventEmitter3](https://github.com/primus/eventemitter3) library, which is also used by PIXI. As a convenience, the base `Entity` class inherits from EventEmitter. 
+
+To broadcast events from within an entity, use the method `emit(event, ...)`. To listen to events from other event emitters, you can use the `_on(emitter, event, cb)` method. In addition to listening to the events, it will unsubscribe to the events on teardown (using `_off()`) and will call the provided function with `this` set to the entity instance.    
+
 
 ## TODO
-    signal
     events
 
     startup - the go() function
