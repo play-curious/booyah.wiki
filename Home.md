@@ -80,7 +80,7 @@ All entities derive from the `Entity` class in the `entity` module. The base cla
 
 For convenience, an entity can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
 
-## Root
+### Root
 
 At the base of the entity hierarchy is the `rootEntity`, created by Booyah during the startup process. It is a state machine entity, which we will cover later.
 
@@ -106,25 +106,25 @@ To see the other properties that are present in the default config, search `root
  
 
 ## TODO
->   what's in `options` and `config`?
->   transitions set by requestedTransition
+    what's in `options` and `config`?
+    transitions set by requestedTransition
 
->   startup - the go() function
->     preloading and loading phases
+    startup - the go() function
+      preloading and loading phases
 
->   guide to different entities
->     state machine
+    guide to different entities
+      state machine
 
 
->   how to 
->     graphics
->     fonts
->     sound fx
->     music
->     JSON files
->     events (_on)
->     use the URL to skip to correct scenes
->     package with gulp
->     integrate other JS libraries
+    how to 
+      graphics
+      fonts
+      sound fx
+      music
+      JSON files
+      events (_on)
+      use the URL to skip to correct scenes
+      package with gulp
 
->   util.setupOptions()
+    util.setupOptions()
+
