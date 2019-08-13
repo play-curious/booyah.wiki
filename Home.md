@@ -120,12 +120,16 @@ Typically, an entity does not need to manipulate the options for child entities.
  
 ### Transitions
 
+A _transition_ is a mechanism for child entities to tell parent entities that they are ready to stop. Not all entities need to request transitions, but here are some examples of those that would:
+* An entity playing a video, saying the video is done
+* An entity that manages a level, saying that the level is over.
+* An entity that only wants to execute once, saying that that work is done
+* An entity that just waits, saying that the wait is over
 
+All entities have a property `requestedTransition`, that is set to `null` in setup. To request a transition, an entity sets transition to something "truthy" (e.g. `true`, "next", etc.). An entity can provide additional information in the transition. To do so, it should return an object like `{ name: string, params: object }`, where the name provides the name of the transition and parameters is an optional set of extra information. This information is used in particular by StateMachine to decide what state to move to next. 
 
 
 ## TODO
-    transitions set by requestedTransition
-
     startup - the go() function
       preloading and loading phases
 
