@@ -133,9 +133,6 @@ All entities have a property `requestedTransition`, that is set to `null` in set
     signal
     events
 
-    guide to different entities
-      state machine
-
     startup - the go() function
       preloading and loading phases
 
@@ -144,6 +141,8 @@ All entities have a property `requestedTransition`, that is set to `null` in set
       fonts
       sound fx
       music
+      state machine
+      sequence of entities
       JSON files
       events (_on)
       use the URL to skip to correct scenes
@@ -151,3 +150,4 @@ All entities have a property `requestedTransition`, that is set to `null` in set
 
     util.setupOptions()
 
+    use the URLs provided by the game state machine
