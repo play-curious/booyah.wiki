@@ -143,6 +143,22 @@ To broadcast events from within an entity, use the method `emit(event, ...)`. To
 
 In contrast to signals, events are not meant to be broadcast to all entities. Instead, they are a useful way for any entity to keep track of another, irregardless of their place within the entity hierarchy.
 
+## Starting Booyah
+
+The rest of the Booyah game engine is basically preloading the needed assets, starting the game, and running the root game entity at the correct framerate.
+
+To start Booyah use the `go()` function. It accepts a bunch of options, called `directives` to distinguish them from the options used elsewhere. They are defined at the top of booyah.js, at `DEFAULT_DIRECTIVES`.
+
+All the directives are later available to entities as `this.config.directives`. In that way a developer can add in any new arbitrary directives they want.
+
+Booyah does the loading in several stages. These are set as `gameState`:
+* preloading - Loads the game splash screen and the assets needed to display the loading spinner.
+* loadingFixed - Loads all the remaining assets defined in the directives, including audio, video, images, fonts, and text. The loaded assets are put onto the rootConfig. For example, the assets defined in `fxAssets` are put into the map `rootConfig.fxAudio`. The `LoadingEntity` is displayed at this point, with a progress bar.
+* loadingVariable - If the game defined `extraLoaders`, they are called here. An extra loader must return a promise that is resolved when the loading is complete, or rejected if it encounters an error. Loaders can modify the root config to store the assets. 
+* ready - The game is ready to play. At this point, Booyah switches to a looping sequence of entities: 
+** ReadyScene - wait for the player to hit play
+** A StateMachine, based on the information provided in "states" and "transitions" of the directives.
+** DoneScene - wait for the player to hit restart
 
 ## TODO
     startup - the go() function
