@@ -163,3 +163,20 @@ Booyah does the loading in several stages. These are set as `gameState`:
   * DoneScene - wait for the player to hit restart
 
 The `go()` function returns a loading promise, the root entity, and the root config, although for normal use case these can be safely ignored.
+
+## Controlling Booyah via the URL
+
+You can do control certain aspects of Booyah in the URL. For example, you can start from a certain scene and mute the music and/or sound fx.
+
+To do so, simply add parameters to the query string in the URL. For example: `http://localhost:8080/my-game/?mute=1`
+
+In URL parameters, the strings "false", "0", or "off" are all considered `false`. Everything else is considered `true`.
+
+Here are the options:
+* `mute` - if true, shut off music and sound fx
+* `music` - have music at start?
+* `fx` - have fx at start? 
+* `subtitles` - show subtitles at start? 
+* `scene` - name of the scene/state to start in
+* `params` - params of the scene/state (in JSON)
+* `progress` - the progress to set in the game state machine (in JSON)
