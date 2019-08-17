@@ -404,13 +404,9 @@ New game state link: http://localhost:8080/projects/play-curious/blockchain-batt
 ## TODO
     how to 
       JSON files
-      events (_on)
-      package with gulp
       tween
       common vector operations
       other useful entities? - functional entity, function call entity
-      mute
+      mute and other options in the command line
 
     util.setupOptions()
-
-    use the URLs provided by the game state machine
