@@ -160,7 +160,52 @@ booyah.go({
   
 Finally, within an entity you can change the music with: `this.config.fxMachine.play("explosion");`
 
-##
+## Sequencing your entities (do one thing after another)
+
+Entities provide a nice abstraction for setting up which game runs at what time. There are a few generic entities that do just this, and of course you can make your own to handle custom logic.
+
+### ParallelEntity
+
+To run several entities at once, use a ParallelEntity. 
+
+```javascript
+// Create a parallel entity
+const myParallelEntity = new entity.ParallelEntity([entityA, entityB]);
+
+// Add an entity later
+myParallelEntity.addEntity(newEntity);
+
+// Remove an entity 
+myParallelEntity.removeEntity(newEntity);
+```
+
+By default, a ParallelEntity will teardown a child entity that requests a transition, but will not request a transition itself. To make it request a transition when all its children are complete, include the `autoTransition` option:
+
+```javascript
+// Create a parallel entity that requests a transition when the children are done
+const myParallelEntity = new entity.ParallelEntity([entityA, entityB], { autoTransition: true });
+```
+
+ParallelEntity is also very useful as a base class, so you can build more complicated entities on top of it. For example:
+
+```javascript
+class MyEntity extends entity.ParallelEntity {
+  _setup() {
+    // Add a video entity
+    // The base class will now automatically call setup(), update(), and teardown() on the video
+    this.video = new entity.VideoEntity("my-video.mp4");
+    this.addEntity(this.video);
+  }
+
+  _update() {
+    // If the video is done, request a transition
+    if(this.video.requestedTransition) this.requestedTransition = true;
+  }
+}
+``` 
+
+
+
 
 ## TODO
     how to 
