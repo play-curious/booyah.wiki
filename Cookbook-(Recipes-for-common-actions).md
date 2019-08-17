@@ -220,7 +220,7 @@ And perhaps you want the sequence to loop, so that the first entity runs again w
 const mySequence = new entity.EntitySequence([entityA, entityB], { loop: true });
 ```
 
-### Waiting / delay
+#### Waiting / delay
 
 Sequences get more interesting when you want something to happen after a certain time. The `entity.WaitingEntity` does just that. 
 
@@ -235,7 +235,7 @@ const mySequence = new entity.EntitySequence([
 ]);
 ```
 
-### Awaiting a player's action
+#### Awaiting a player's action
 
 You can also wait for something else to happen, such as the player clicking a button. The `entity.WaitForEvent` does this well. It subscribes to the given event and requests a transition when the event is delivered.
 
@@ -284,7 +284,6 @@ You can also filter the events, or return some kind of custom transition, by pas
 
 ## TODO
     how to 
-      sequence of entities - waiting, block for event
       state machine
       JSON files
       events (_on)
@@ -292,6 +291,7 @@ You can also filter the events, or return some kind of custom transition, by pas
       package with gulp
       tween
       common vector operations
+      other useful entities?
 
     util.setupOptions()
 
