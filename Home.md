@@ -85,7 +85,7 @@ On each frame, the game loop calls `update()` on the root entity, and then rende
 
 ### Root entity
 
-At the base of the entity hierarchy is the `rootEntity`, created by Booyah during the startup process. It is a state machine entity, which we will cover later.
+At the base of the entity hierarchy is the `rootEntity`, created by Booyah during the startup process. During the loading process this is set to the Loading Entity, and then it is set to a ParallelEntity containing the installed entities as well as the game state machine.
 
 ### Config 
 
