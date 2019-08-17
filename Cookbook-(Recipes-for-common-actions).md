@@ -281,17 +281,136 @@ You can also filter the events, or return some kind of custom transition, by pas
      // ...
 ```
 
+### StateMachine (arbitrary order of events)
+
+State machines are flexible and powerful abstractions for more complex flows. In Booyah, each "state" is an entity. You can specify which state to start on, which states to end on, and how to get from one to another. In addition, the state machine will keep track of which states the machine has gone through, as well as allow states to check and modify an arbitrary `progress` object. 
+
+#### States
+
+To create a state machine, start by defining the states (entities). They can be either entities, or functions that create new entities. If they are functions, they will only be evaluated once the state machine decides to start that state.
+
+```javascript
+const states = {
+  // An entity
+  "start": new MyEntity(), 
+  
+  // A function that can use params returned by the transition
+  "middle": (params, stateMachine) => new MyEntity(params.something) 
+};
+```
+
+Note that you can have multiple states that reuse the same entity class.
+
+```javascript
+const states = {
+  // Each state is the same entity class, but constructed with different parameters
+  "level1": new MyLevel("easy"), 
+  "level2": new MyLevel("hard") 
+};
+```
+
+#### Transitions
+
+Next, define the transitions between the states. State machines take a "transition table", that explains which state to go to next. 
+
+By default, the state machine will begin with the state "start" and stop on the state "end". But you can change this when creating the state machine object.
+
+The easiest example is that of a simple sequence:
+
+``` javascript
+const transitions = {
+ start: "video1",
+ video1: "level1",
+ // The "end" state does not have an entity associated with it. Instead, the state machine will request a transition
+  level1: "end" 
+}
+```
+
+You can also have a function decide what state to pick next. The choice can be done based on the name or the params of the transition:
+
+``` javascript
+const transitions = {
+  start: "level1",
+  // If the player got at least 10 points, go to the next level
+  level1: (name, params) => {
+    if(params.points >= 10) return "level2";
+    else return "level1";
+  }, 
+  level2: "end" 
+}
+```
+
+If the next transition should be picked based on the name of the requested transition, you can use embed another transition table:
+
+``` javascript
+const transitions = {
+  start: "level1",
+  // If the player won, go to the next level. Otherwise, repeat this level
+  level1: entity.makeTransitionTable({ 
+    win: "level2",
+    lose: "level1",
+  }),
+  level2: "end" 
+}
+```
+
+#### Creating the state machine
+
+Finally, it's time to put the states and transitions together to create a state machine. You can also change the starting and ending states:
+
+``` javascript
+const stateMachine = new entity.StateMachine(states, transitions, {
+  startingState: "level1"
+});
+```
+
+### Games as state machines
+
+In fact, games in Booyah are defined by a state machine. Each "scene" is simply a state/entity.
+
+```javascript
+const states = {
+  start: new narration.VideoEntity("my-video.mp4"),
+  level1: new Level("easy"),
+  level2: new Level("hard"),
+};
+
+const transitions = { 
+  start: "level1",
+  level1: "level2",
+  level2: "end"
+};
+
+booyah.go({
+  states,
+  transitions,
+
+  // ...
+});
+```
+
+A nice feature of Booyah is that you can start the game directly in a given state with given params. Simply put `scene` into the URL query string: like `http://localhost:8080/my-game/?scene=level3`. 
+
+Params can be included too. You may have to encode the JSON using `encodeURIComponent()`.
+
+As you change from state to state, Booyah will include a new link in the console logs, so you can return to that point later. Look for logs like: 
+
+```
+New game state: part2 {}
+New game state link: http://localhost:8080/projects/play-curious/blockchain-battle/?scene=part2&params=%7B%7D&progress=%7B%7D
+``` 
+
 
 ## TODO
     how to 
-      state machine
       JSON files
       events (_on)
       use the URL to skip to correct scenes
       package with gulp
       tween
       common vector operations
-      other useful entities?
+      other useful entities? - functional entity, function call entity
+      mute
 
     util.setupOptions()
 
