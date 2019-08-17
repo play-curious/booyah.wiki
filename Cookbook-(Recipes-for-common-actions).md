@@ -61,10 +61,65 @@ booyah.go({
 
 There are good tools online to download fonts and generate CSS. For Google fonts, try https://google-webfonts-helper.herokuapp.com 
 
+## Audio
+
+In Booyah, the difference between music and sound effects is that at most one music track is played at a time, whereas many sound effects can be played at once. Sound effects should therefore be fairly short. 
+
+Currently, all audio files should be in MP3 format, though it wouldn't be hard to add support for multiple formats such as OGG.
+
+### Playing music
+
+To play music, first load the assets by adding them to the go directives. No directory or file extension in needed.
+
+```javascript
+booyah.go({
+  musicAssets: [
+    "my-music"
+  ], 
+})
+```
+
+Also, make sure the audio.Jukebox entity is installed on the root entity.
+
+```javascript
+booyah.go({
+  entityInstallers: [
+    audio.makeInstallJukebox({ volume: 1 }),
+  ], 
+})
+```
+  
+Finally, within an entity you can change the music with: `this.config.jukebox.changeMusic("my-music");`
+
+Or you can put the audio.MusicEntity within a sequence: `new audio.MusicEntity("my-music")`
+
+### Playing sound effects
+
+To play music, first load the assets by adding them to the go directives. No directory or file extension in needed.
+
+```javascript
+booyah.go({
+  fxAssets: [
+    "explosion"
+  ], 
+})
+```
+
+Also, make sure the audio.FxMachine entity is installed on the root entity.
+
+```javascript
+booyah.go({
+  entityInstallers: [
+    audio.installFxMachine,
+  ], 
+})
+```
+  
+Finally, within an entity you can change the music with: `this.config.fxMachine.play("explosion");`
+
+
 ## TODO
     how to 
-      sound fx
-      music
       state machine
       sequence of entities
       JSON files
