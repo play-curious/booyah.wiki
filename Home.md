@@ -147,7 +147,7 @@ In contrast to signals, events are not meant to be broadcast to all entities. In
 
 The rest of the Booyah game engine is basically preloading the needed assets, starting the game, and running the root game entity at the correct framerate.
 
-To start Booyah use the `go()` function. It accepts a bunch of options, called `directives` to distinguish them from the options used elsewhere. They are defined at the top of booyah.js, at `DEFAULT_DIRECTIVES`.
+To start Booyah use the `go()` function. It accepts a bunch of options, called `directives` to distinguish them from the options used elsewhere. They are defined and documented (albeit quickly) at the top of booyah.js, at `DEFAULT_DIRECTIVES`.
 
 All the directives are later available to entities as `this.config.directives`. In that way a developer can add in any new arbitrary directives they want.
 
@@ -160,10 +160,9 @@ Booyah does the loading in several stages. These are set as `gameState`:
 ** A StateMachine, based on the information provided in "states" and "transitions" of the directives.
 ** DoneScene - wait for the player to hit restart
 
-## TODO
-    startup - the go() function
-      preloading and loading phases
+The `go()` function returns a loading promise, the root entity, and the root config, although normally none of this is needed.
 
+## TODO
     how to 
       graphics
       fonts
