@@ -407,6 +407,5 @@ New game state link: http://localhost:8080/projects/play-curious/blockchain-batt
       tween
       common vector operations
       other useful entities? - functional entity, function call entity
-      mute and other options in the command line
 
     util.setupOptions()
