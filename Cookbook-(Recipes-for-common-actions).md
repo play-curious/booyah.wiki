@@ -160,11 +160,11 @@ booyah.go({
   
 Finally, within an entity you can change the music with: `this.config.fxMachine.play("explosion");`
 
-## Sequencing your entities (do one thing after another)
+## Sequencing your entities (controlling what happens when)
 
 Entities provide a nice abstraction for setting up which game runs at what time. There are a few generic entities that do just this, and of course you can make your own to handle custom logic.
 
-### ParallelEntity
+### ParallelEntity (run multiple entities at once)
 
 To run several entities at once, use a ParallelEntity. 
 
@@ -204,13 +204,88 @@ class MyEntity extends entity.ParallelEntity {
 }
 ``` 
 
+### EntitySequence (run one entity after another)
 
+Another common pattern is to run one entity after another. When the last entity completes, the sequence will request the same transition as the last entity requested.
+
+```javascript
+// Create a entity sequence
+const mySequence = new entity.EntitySequence([entityA, entityB]);
+```
+
+And perhaps you want the sequence to loop, so that the first entity runs again when the last has completed:
+
+```javascript
+// Create an (infinite) loop
+const mySequence = new entity.EntitySequence([entityA, entityB], { loop: true });
+```
+
+### Waiting / delay
+
+Sequences get more interesting when you want something to happen after a certain time. The `entity.WaitingEntity` does just that. 
+
+For example, you can have a play videos with a short delay in between: 
+
+```javascript
+// Play the 1st video, wait 2 seconds, then play the 2nd
+const mySequence = new entity.EntitySequence([
+  new entity.VideoEntity("my-video-1.mp4")
+  new entity.WaitingEntity(2000), // delay in ms
+  new entity.VideoEntity("my-video-2.mp4")
+]);
+```
+
+### Awaiting a player's action
+
+You can also wait for something else to happen, such as the player clicking a button. The `entity.WaitForEvent` does this well. It subscribes to the given event and requests a transition when the event is delivered.
+
+```javascript
+class MyEntity extends entity.ParallelEntity {
+   _setup() {
+     // Create a button
+     this.myButton = new PIXI.Sprite(
+       this.config.app.loader.resources["images/button.png"].texture
+     );
+     this.myButton.interactive = true; // Without this the button won't receive any events!
+     this.config.container.addChild(this.myButton);
+
+     // Wait for the player to click a button, then play a video
+     const mySequence = new entity.EntitySequence([
+       new entity.WaitForEvent(
+        this.myButton,
+        "pointertap"
+       ),
+       new entity.VideoEntity("my-video.mp4")
+     ]);
+     this.addEntity(mySequence);
+  }
+}
+```
+
+You can also filter the events, or return some kind of custom transition, by passing a handler function. For example, imagine a "buttonPanel" that could send out events with a "button" set to "red" or "blue":
+
+```javascript
+     // ... in an entity's _setup() method
+
+     // Play the video once the player clicks the blue button
+     const mySequence = new entity.EntitySequence([
+       new entity.WaitForEvent(
+        this.buttonPanel,
+        "pressed",
+        button => button === "blue",
+       ),
+       new entity.VideoEntity("my-video.mp4")
+     ]);
+     this.addEntity(mySequence);
+
+     // ...
+```
 
 
 ## TODO
     how to 
+      sequence of entities - waiting, block for event
       state machine
-      sequence of entities
       JSON files
       events (_on)
       use the URL to skip to correct scenes
