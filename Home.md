@@ -34,6 +34,8 @@ The folder structure for a Booyah game is the following:
 * `build/` - A version of the game without modules, built with the Rollup tool through gulp.
 * `dist/` - A minimized version of the game, created with gulp.
 
+Please keep filenames in lowercase. Otherwise it can be hard to change the case down the line, since both MacOS and Windows don't handle case-sensitivity by default.
+
 ## Coding Standards
 
 To save time dealing with coding standards, we use [Prettier](https://prettier.io/). It integrates nicely into Visual Studio Code, so that Prettier will reformat the code upon save.
