@@ -161,22 +161,3 @@ Booyah does the loading in several stages. These are set as `gameState`:
 ** DoneScene - wait for the player to hit restart
 
 The `go()` function returns a loading promise, the root entity, and the root config, although normally none of this is needed.
-
-## TODO
-    how to 
-      graphics
-      fonts
-      sound fx
-      music
-      state machine
-      sequence of entities
-      JSON files
-      events (_on)
-      use the URL to skip to correct scenes
-      package with gulp
-      tween
-      common vector operations
-
-    util.setupOptions()
-
-    use the URLs provided by the game state machine
