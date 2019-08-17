@@ -405,7 +405,6 @@ New game state link: http://localhost:8080/projects/play-curious/blockchain-batt
     how to 
       JSON files
       events (_on)
-      use the URL to skip to correct scenes
       package with gulp
       tween
       common vector operations
