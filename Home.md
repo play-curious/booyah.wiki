@@ -168,7 +168,7 @@ The `go()` function returns a loading promise, the root entity, and the root con
 
 You can do control certain aspects of Booyah in the URL. For example, you can start from a certain scene and mute the music and/or sound fx.
 
-To do so, simply add parameters to the query string in the URL. For example: `http://localhost:8080/my-game/?mute=1`
+To do so, simply add parameters to the query string in the URL. For example: `http://localhost:8080/my-game/?mute=1&subtitles=0`
 
 In URL parameters, the strings "false", "0", or "off" are all considered `false`. Everything else is considered `true`.
 
