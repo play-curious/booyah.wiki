@@ -1,7 +1,9 @@
 Here we describe how to do achieve common things in Booyah, such as adding graphics, dealing with input, etc. 
 
-## Add graphics
+## Graphics and video
 
+### Add Sprites (static images)
+ 
 First, load any graphics you may want to `graphicalAssets` in the go directives.
 
 ```javascript
@@ -29,6 +31,47 @@ class MyEntity extends entity.Entity {
 
   // ...
 }
+```
+
+### Add Animations (spritesheets)
+
+The easiest way to do animation in PIXI is to use spritesheets. [TexturePacker](https://www.codeandweb.com/texturepacker) works really well, though the advanced features require paying for a license.
+
+When you export from Texture Packer, pick PIXI as the format and it will generate a JSON file. You can load this JSON file just like another image asset (in the `graphicalAssets` go directive).
+
+Then, you can create a PIXI animated sprite like this:
+
+```javascript
+const textures = this.config.app.loader.resources["images/my-spritesheet.json"].textures;
+const animatedSprite = new PIXI.extras.AnimatedSprite(textures);
+```
+
+### Add Video
+
+WARNING: Video support kinda sucks across browsers. In addition to different formats, browsers implement features making it hard to play video reliably. We've found a solution that works most of the time, using the MP4 format and loading the video without sound. We then play the sound separately.
+
+Also, we suggest [HandBrake](https://handbrake.fr/) for converting the video and reducing file sizes. 
+ 
+To load a video, include it in the `videoAssets` go directive:
+
+```javascript
+booyah.go({
+  videoAssets: [
+    "myVideo.mp4"
+  ], 
+})
+```
+
+You can then use a `entity.VideoEntity` to show the video:
+
+```javascript
+new entity.VideoEntity("myVideo.mp4");
+```
+
+Or, to show a video along with sound and/or subtitles and a skip button, use a `narration.VideoScene`:
+ 
+```javascript
+new narration.VideoScene({ video: "myVideo.mp4", music: "myVideoSoundtrack" });
 ```
 
 ## Add fonts
@@ -117,6 +160,7 @@ booyah.go({
   
 Finally, within an entity you can change the music with: `this.config.fxMachine.play("explosion");`
 
+##
 
 ## TODO
     how to 
