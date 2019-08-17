@@ -156,8 +156,8 @@ Booyah does the loading in several stages. These are set as `gameState`:
 * loadingFixed - Loads all the remaining assets defined in the directives, including audio, video, images, fonts, and text. The loaded assets are put onto the rootConfig. For example, the assets defined in `fxAssets` are put into the map `rootConfig.fxAudio`. The `LoadingEntity` is displayed at this point, with a progress bar.
 * loadingVariable - If the game defined `extraLoaders`, they are called here. An extra loader must return a promise that is resolved when the loading is complete, or rejected if it encounters an error. Loaders can modify the root config to store the assets. 
 * ready - The game is ready to play. At this point, Booyah switches to a looping sequence of entities: 
-** ReadyScene - wait for the player to hit play
-** A StateMachine, based on the information provided in "states" and "transitions" of the directives.
-** DoneScene - wait for the player to hit restart
+  * ReadyScene - wait for the player to hit play
+  * A StateMachine, based on the information provided in "states" and "transitions" of the directives.
+  * DoneScene - wait for the player to hit restart
 
 The `go()` function returns a loading promise, the root entity, and the root config, although normally none of this is needed.
