@@ -160,9 +160,11 @@ booyah.go({
   
 Finally, within an entity you can change the music with: `this.config.fxMachine.play("explosion");`
 
-## Loading text assets (JSON)
+## Text assets (JSON and CSV)
 
-For dialog, subtitles, and translated text, you can use JSON assets.
+For dialog, subtitles, and translated text, you can use JSON assets. These JSON assets can be created from CSV files.
+
+### Loading JSON assets
 
 Put the JSON under the `text` directory. Then load it in the go directives:
 
@@ -179,6 +181,15 @@ Then you can access the assets in the entity config, under `jsonAssets`. For exa
 ```javascript
 this.config.jsonAssets["text/my_text.json"].myKey;
 ```
+
+### Transforming CSV into JSON
+
+Spreadsheets tools such Excel and Google Sheets are practical for editing game text. These tools can export the spreadsheets as CSV (comma-separated value) or TSV (tab-separated value) files. We have a gulp task that converts these TSV files into JSON.
+
+To use them, first put your TSV files into a directory called `text_src`. Then, call gulp using `gulp convertTextToJson`. The results will be available in the `text` directory.
+
+For this to work, the spreadsheet must have column headers, and a column called `ID`. The resulting JSON file will be an object containing a key for each ID. Each line will be a JSON object with a key corresponding to the column header, and its value as a string. 
+
 
 ## Sequencing your entities (controlling what happens when)
 
