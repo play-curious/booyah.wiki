@@ -160,6 +160,26 @@ booyah.go({
   
 Finally, within an entity you can change the music with: `this.config.fxMachine.play("explosion");`
 
+## Loading text assets (JSON)
+
+For dialog, subtitles, and translated text, you can use JSON assets.
+
+Put the JSON under the `text` directory. Then load it in the go directives:
+
+```javascript
+booyah.go({
+  jsonAssets: [
+    "text/my_text.json"
+  ], 
+})
+```
+
+Then you can access the assets in the entity config, under `jsonAssets`. For example:
+
+```javascript
+this.config.jsonAssets["text/my_text.json"].myKey;
+```
+
 ## Sequencing your entities (controlling what happens when)
 
 Entities provide a nice abstraction for setting up which game runs at what time. There are a few generic entities that do just this, and of course you can make your own to handle custom logic.
@@ -403,7 +423,6 @@ New game state link: http://localhost:8080/projects/play-curious/blockchain-batt
 
 ## TODO
     how to 
-      JSON files
       tween
       common vector operations
       other useful entities? - functional entity, function call entity
