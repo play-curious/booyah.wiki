@@ -431,11 +431,86 @@ New game state: part2 {}
 New game state link: http://localhost:8080/projects/play-curious/blockchain-battle/?scene=part2&params=%7B%7D&progress=%7B%7D
 ``` 
 
+## Vectors, geometry, and other math stuff
+
+Since Booyah uses PIXI for rendering, we re-use the `PIXI.Point` class for storing both 2D points and vectors.
+
+For common math operations, check out the `geom.js` module. It contains the following:
+
+* Pre-created vectors: `ZERO`, `ONE`
+* Standard epsilon value
+* Vector operations: add, subtract, multiply, divide, floor, round, min, max, average, magnitude, distance, clamp, clamp to a magnitude, ...
+* LERP for scalaras, points, arrays, colors, angles, ...
+* Movement with speed: scalars, points, angles, ...
+* Angle operations: angle between angles, normalization, radian/degree conversion, ...
+* Randomization: scalar, in rectangle, ...
+
+## Tween
+
+Booyah provides a tweening entity to automatically vary a value over a given time. By default it uses a linear easing (LERP) but you can also give it a more interesting easing function, such as "easing in" or "bounce". Check out `easing.js` which is based on https://github.com/AndrewRayCode/easing-utils. You can create and use your own easing function as well.
+
+We can tween different data types (scalars, angles, colors, etc.) by setting a different interpolation function. See `tween.interpolation` for the current list. You can also write your own interpolation function to adapt to a custom data type. 
+
+If you just need to tween a single value, use the `tween,Tween` class directly:
+
+```javascript
+// Imagine some data about a character: 
+const character =  [
+  // We want to tween this value
+  power: 0,
+  color: 0xffffff
+];
+
+// Go from the current value to 1000 over 5 seconds 
+const powerTween = new tween.Tween({
+  obj: character,
+  property: "power",
+  // @from isn't needed, we'll start from the current value 
+  to: 1000,
+  duration: 5000, // Time in ms 
+});
+this.addEntity(powerTween);
+
+// Or use vary the color using an easing function
+const colorTween = new tween.Tween({
+  obj: character,
+  property: "color",
+  from: 0xff11ee, 
+  to: 0x997722,
+  duration: 5000, // Time in ms
+  easing: easing.easeOutQuad,
+  interpolate: tween.interpolation.color   
+});
+this.addEntity(colorTween);
+```
+
+If you want to create tweens for the same object at once, you can use the `tween.make()` helper function. It returns a ParallelEntity that coordinates the tweens. For example, we could rewrite the previous example like this:
+
+```javascript
+const combinedTween = tween.make(
+  character,
+  {
+    power: {
+      from: 0,
+      to: 1000
+    },
+    color: {
+      from: 0xff11ee, 
+      to: 0x997722,
+      easing: easing.easeOutQuad,
+      interpolate: tween.interpolation.color   
+    },
+  },
+  {
+    duration: 5000
+  }
+)
+this.addEntity(colorTween);
+```
+
 
 ## TODO
     how to 
-      tween
-      common vector operations
       other useful entities? - functional entity, function call entity
 
     util.setupOptions()
