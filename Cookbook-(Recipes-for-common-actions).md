@@ -508,9 +508,52 @@ const combinedTween = tween.make(
 this.addEntity(colorTween);
 ```
 
+## Do more with entities
 
-## TODO
-    how to 
-      other useful entities? - functional entity, function call entity
+### Writing small entities
 
-    util.setupOptions()
+To avoid writing a lot of boilerplate to create a new entity class, Booyah provides some shortcuts.
+
+The `entity.FunctionCallEntity` class will create an entity that will call a given function just once, during the setup phase, and then immediately request a transition:
+
+```javascript
+new entity.FunctionCallEntity(() => console.log("Hi, Mom!"));
+```
+
+Another shortcut is the `entity.FunctionalEntity` class, which allows you to overload each of the entity lifecycle functions, provided as a callback. Each of the functions is optional:
+
+```javascript
+new entity.FunctionalEntity({
+  setup: (config, entity) => console.log("Setting up..."),
+  update: (options, entity) => {
+    console.log("Update. My config is ", entity.config);
+    // You can set entity.requestedTransition here too
+  },
+  teardown: (options, entity) => console.log("Tearing down..."),
+});
+```
+
+Note that the 2nd argument for each of these functions is the entity itself. This allows you to access the functional entity as `entity` without overloading `this`.
+
+### Handling options in a constructor
+
+In situations where a constructor will require more than 2 or 3 parameters, it can be a lot more clear to have the constructor take an object instead. To support this pattern, the `util.setupOptions()` function is helpful:
+
+```javascript
+class MyEntity extends Entity {
+  constructor(options = {}) {
+    super();
+
+    util.setupOptions(this, options, {
+      // You can provide a default value
+      name: "Bill", 
+      // This option does not have a default value, but an exception will be thrown if options.age is not provided
+      age: util.REQUIRED_OPTION, 
+    }
+
+    console.log(this.name); // Prints "Bill" unless options.name was provided
+  }
+
+  // ...
+}
+```
