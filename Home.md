@@ -79,6 +79,14 @@ All entities derive from the `Entity` class in the `entity` module. The base cla
 
 For convenience, an entity can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
 
+**What's the difference between `update()` and `_update()`?**
+
+You're free to override update() if you want. But you need to call the base class as well, using super.update(...). This creates a lot of boilerplate, and is error-prone. 
+
+This is where the _update() method comes in. The default implementation of `update()` will call `_update()`, so most of the time this is the correct choice. 
+
+The exception to this rule is if you don't want to do the default behavior of update(). For example, if you are extending a `ParallelEntity` and you don't want it to update the child entities for some reason, or want to update them in a different order, you should override update() to handle this logic.
+
 ## Game loop
 
 Booyah manages the game loop, aiming for 60 frames a second. 
