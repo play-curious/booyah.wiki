@@ -1,6 +1,6 @@
 Booyah is a game HMTL5 game engine, written in TypeScript.
 
-This wiki explains how to get started working with Booyah version 3 (v3 for short). If you're looking for v1, checkout the previous [v1 Getting Started Guide](v1.md) and [v1 Cookbook](<v1-Cookbook-(Recipes-for-common-actions).md>).
+This wiki explains how to get started working with Booyah version 3 (v3 for short). If you're looking for v1, checkout the previous [v1 Getting Started Guide](v1) and [v1 Cookbook](<v1-Cookbook-(Recipes-for-common-actions)>).
 
 ## Getting Started
 
@@ -22,7 +22,7 @@ Currently there is no automated testing, which is not something that we're proud
 
 In addition to what Prettier enforces, there are a few standards that we enforce in Booyah:
 
-- Indents: 2-character indents, using spaces.
+- Indentation: 2-character indents, using spaces.
 - Case: Camel-case variables and class names. Class names start with capital letters
 - Blank lines between functions and methods. Prettier will remove multiple blank lines.
 - Private methods should start with an underscore. The same can be done with private variables.
@@ -54,11 +54,11 @@ In Booyah, chips control the input, output, logic, and timing within the game. T
 
 All chips go through the same lifecycle:
 
-- Construction - Like all objects, a chip has a constructor. Any options that describe how the chip should function should be specified in the constructor. **However, a chip shouldn't start "doing" anything yet, before it is activated**. It At this point, we call the chip _inactive_. For example, a chip that plays a sound effect might take the filename of the effect to play in its constructor, that it saves for later. But it should not start playing the sound effect at this point.
-- Activation - The `activate()` function is called. Now's the time for the chip to start getting to work, including subscribing to events. If all the work can be done in just one step, the chip can call `teardown()` on itself at this point.
-- Ticking - On subsequent frames, `tick()` is called. Therefore it can be called zero times, one time, or during the whole game. Once again, if the chip finishes its work, it can call `teardown()` on itself.
-- Paused - Potentially, a chip might be paused, for example because the player hid the browser tab or is showing a settings screen. In this case, Booyah will call `pause()` on the chip to inform it that won't be calling `tick()` for a while. When the chip is "un-paused", `resume()` will be called before any new `tick()` calls.
-- Teardown - `teardown()` is the opposite of setup. The chip should remove any graphics, unsubscribe from any events (although those events subscribed to using `_subscribe()` will automatically be unsubscribed), etc. The chip could be torn down at anytime, either by itself, or by a parent chip. There is no way for a chip to "prevent" getting torn down. After teardown, the chip returns to an _inactive_ state - the same as it was after construction - ready to be activated and used again, or garbage collected.
+- **Construction** - Like all objects, a chip has a constructor. Any options that describe how the chip should function should be specified in the constructor. **However, a chip shouldn't start "doing" anything yet, before it is activated**. It At this point, we call the chip _inactive_. For example, a chip that plays a sound effect might take the filename of the effect to play in its constructor, that it saves for later. But it should not start playing the sound effect at this point.
+- **Activation** - The `activate()` function is called. Now's the time for the chip to start getting to work, including subscribing to events. If all the work can be done in just one step, the chip can call `teardown()` on itself at this point.
+- **Ticking** - On subsequent frames, `tick()` is called. Therefore it can be called zero times, one time, or during the whole game. Once again, if the chip finishes its work, it can call `teardown()` on itself.
+- **Paused** - Potentially, a chip might be paused, for example because the player hid the browser tab or is showing a settings screen. In this case, Booyah will call `pause()` on the chip to inform it that won't be calling `tick()` for a while. When the chip is "un-paused", `resume()` will be called before any new `tick()` calls.
+- **Termination** - `terminate()` is the opposite of setup. The chip should remove any graphics, unsubscribe from any events (although those events subscribed to using `_subscribe()` will automatically be unsubscribed), etc. The chip could be torn down at anytime, either by itself, or by a parent chip. There is no way for a chip to "prevent" getting torn down. After teardown, the chip returns to an _inactive_ state - the same as it was after construction - ready to be activated and used again, or garbage collected.
 
 ## Hierarcy
 
@@ -68,9 +68,25 @@ In Booyah, we use these structures for flow control. For example, a `Sequence` c
 
 Finally, we offer a complete `StateMachine` implementation, in which each state corresponds to a child chip, and we can associate functions that are run to determine which chips are run after which other ones.
 
+## Context
+
+In order to avoid global variables or singletons, Booyah has a "context" mechanism for components or data that are shared among multiple chips, including those that are used by the whole game.
+
+A context is a simple map of strings to data that parent chips provide to their children. Context can include other chips, configuratino variables, or anything else. By default, the context is passed down directly to children, but each chip in the hierarchy has the possibility to extend the context by adding new key-value pairs, or overloading previous ones.
+
+For example, instead of a global variable for an "AudioManager” component, the root context can contain a key for `audioManager` that maps to the component that handles this task. A parent chip has the possiblity to replace the `audioManager` component for its descendents, but no way to replace that of its own parent.
+
+Interestingly, this same context mechanism also enables us to link into other hierarchies such as scene trees. For example, a parent chip might create a scene tree, passing the root transform to its children. The child will create a new transform, add it to the one provided to it, and overwrite the context for its own children to point to the new transform it created. Rather than tying our framework to a particular rendering technology, the same framework can be used with a variety of rendering libraries, as well as with physics engines, networking, etc.
+
 ### Classes
 
 TODO: interface vs base vs composite
+
+TODO: events
+
+TODO: common chips
+
+TODO: go through methods (or just document them well in the code)
 
 All chips derive from the `Chip` class in the `chip` module. The base class does some error checking, such as detecting when `setup()` was called twice in a row. It stores the config sent to `setup(config)` as `this.config` and resets `this.requestedTransition`. Also, it provides the `_on()` and `_off()` methods for subscribing to events in such a way as to automatically unsubscribe on teardown.
 
