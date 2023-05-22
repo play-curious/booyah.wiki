@@ -78,27 +78,61 @@ For example, instead of a global variable for an "AudioManager” component, the
 
 Interestingly, this same context mechanism also enables us to link into other hierarchies such as scene trees. For example, a parent chip might create a scene tree, passing the root transform to its children. The child will create a new transform, add it to the one provided to it, and overwrite the context for its own children to point to the new transform it created. Rather than tying our framework to a particular rendering technology, the same framework can be used with a variety of rendering libraries, as well as with physics engines, networking, etc.
 
-### Classes
+## Subclasses
 
-TODO: interface vs base vs composite
+All chips extend from an interface `Chip`, allowing for different implementations that can be made. However, to make it easier to create a chip, you probably want to extend an existing base class, either `ChipBase` for chips that have no children, or `Composite` for chips that do.
 
-TODO: events
+When subclassing `ChipBase`, override the template methods `_onActivate()` and `_onTick()` rather than `activate()` and `tick()`. This allows you to focus on the new code rather than the boilerplate work of checking if the chip is in the right state, emitting events, etc. Within the template methods, you can access the `_chipContext` and `_lastTickInfo` properties, rather than receiving them as arguments in the method call.
 
-TODO: common chips
+If your chip contains chip chips, extend `Composite` instead of `ChipBase`. Don't activate a child chip directly. Instead, call `_activateChildChip()` to activate it. The composite will automatically add it to the list of children and take care of sending along ticks. You can also give an attribute name to `_activateChildChip()` and the composite will store the chip under that name.
 
-TODO: go through methods (or just document them well in the code)
+**What's the difference between `tick()` and `_onTick()`?**
 
-All chips derive from the `Chip` class in the `chip` module. The base class does some error checking, such as detecting when `setup()` was called twice in a row. It stores the config sent to `setup(config)` as `this.config` and resets `this.requestedTransition`. Also, it provides the `_on()` and `_off()` methods for subscribing to events in such a way as to automatically unsubscribe on teardown.
+You're free to override `tick()` if you want. But you need to call the base class as well, using `super.tick(...)`. This creates a lot of boilerplate, and is error-prone.
 
-For convenience, an chip can define the "underscored" private methods such as `_setup()` and `_update()` instead of the public ones. In this case, the developer doesn't have to remember to call the overridden method from the parent class.
+This is where the `_onTick()` method comes in. The default implementation of `tick()` will call `_onTick()`, so most of the time this is the correct choice.
 
-**What's the difference between `update()` and `_update()`?**
+The exception to this rule is if you don't want to do the default behavior of `tick()`. For example, if you are extending a `Composite` and you don't want it to update the child chips for some reason, or want to update them in a different order, you could override `tick()` to handle this logic.
 
-You're free to override update() if you want. But you need to call the base class as well, using super.update(...). This creates a lot of boilerplate, and is error-prone.
+## Communication
 
-This is where the \_update() method comes in. The default implementation of `update()` will call `_update()`, so most of the time this is the correct choice.
+In general, parent chips should be able to control child chips by calling their methods directly.
 
-The exception to this rule is if you don't want to do the default behavior of update(). For example, if you are extending a `ParallelEntity` and you don't want it to update the child chips for some reason, or want to update them in a different order, you should override update() to handle this logic.
+However, child chips should _not_ call methods on their parent chips. This can lead to some nasty logic problems. Instead, it's generally better that child chips emit _events_ that are are picked up by their parents (or cousins, etc.)
+
+Within a chip, use `emit(eventName: string, data?: any)` to emit an event that other chips can subscribe and react to. To get notified when other event sources send events, you can use `_subscribe()`
+
+## Signals
+
+Chips can be provided dynamic information from other chips using _signals_. Signals are represented by a name (string) and an optional mapping of string to data.
+
+Chips are given an input signal when they are activated, and return an output signal when they terminate. This can be used for dynamic flow control. For example, a video element could terminate because the player watched it to the end, or because they pressed a skip button. By returning a "skip" signal when the button is pressed to terminate, the game can distinguish between the two cases.
+
+`Sequence` sends the previous output signal as the input signal of the next chip. This way, subsequence chips can react to the previous chip's output.
+
+## Common Chips
+
+Booyah provides some chips for general use cases.
+
+**Composites:**
+
+- `Sequence` - A chip that runs one child chip after another. You can call `skip()` to move to the next chip in the sequence before waiting.
+- `Parallel` - A chip that runs several chips in parallel. It waits until all its children are complete before terminating
+- `StateMachine` - A state machine implementation, where states are represented as chips.
+- `Alternative` - Executes its children until one of them terminates, then returns that chip's signal.
+
+**Transitions:**
+
+- `Forever` - A chip that runs forever. You can put it at the end of a sequence to keep it from terminating, for example.
+- `Transitory` - A chip that terminates immediately with a given signal. You can use it as part of a state machine, or to ensure that the last step in a sequence provides a given output signal.
+- `Wait` - Waits for a given amount of time, before terminating.
+- `WaitForEvent` - Waits until a given event is delivered
+- `Block` - Waits unil `done()` is called on it, then terminates with that signal.
+
+**Coding:**
+
+- `Lambda` - A chip that executes a callback, then terminates with the result.
+- `Functional` - A way to write a chip in a functional style.
 
 ## Game loop
 
