@@ -2,6 +2,8 @@ Booyah is a game HTML5 game engine, written in TypeScript.
 
 This wiki explains how to get started working with Booyah version 3 (v3 for short). If you're looking for v1, checkout the previous [v1 Getting Started Guide](v1) and [v1 Cookbook](<v1-Cookbook-(Recipes-for-common-actions)>).
 
+First we'll start with the theory, and then jump into the creating our first Booyah game.
+
 ## What makes Booyah different from other game engines?
 
 Booyah doesn't offer sophisticated rendering or physics simulation. Instead, it let's the developer use other libraries for those features, and focuses on how to connect the different parts of their game code together to improve understandability & reduce potential bugs.
@@ -105,3 +107,81 @@ Booyah provides some chips for general use cases.
 The class `runner.Running` manages the game loop for you, calling `tick()` at regular intervals. The exact framerate depends on your browser & monitor refresh rate.
 
 With the runner you can also set a root context that will be provided to the whole hierarchy. You might want to use a `ParallelEntity` at the root, to add children to the context.
+
+## Our first Booyah game
+
+Let's make our "Hello World" in Booyah.
+
+We'll use Parcel as our code bundler and local web server, and Yarn as our package manager.
+
+### Installing dependencies
+
+1. In a new directory, create a project using `yarn init`.
+2. Install Booyah with `yarn add booyah`
+3. Install Parcel with `yarn add --dev parcel`
+
+### Create template files
+
+1. Create a new sub directory `src`
+2. Add a files `src/index.html` file, with something like the following:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hello World from Booyah</title>
+    <link rel="stylesheet" href="styles.scss" />
+    <script type="module" src="app.ts"></script>
+  </head>
+  <body>
+    <h1>Hello World from Booyah</h1>
+  </body>
+</html>
+```
+
+3. That HTML file makes reference to a SASS stylesheet and a TypeScript file. Create the stylesheet `src/styles.scss` with something like:
+
+```scss
+body {
+  color: blueviolet;
+}
+```
+
+4. Create the TypeScript file `src/app.ts` with a simple console log message:
+
+```ts
+console.log("Hello from TypeScript");
+```
+
+5. Start Parcel with `yarn parcel src/index.html`.
+6. Go to <http://localhost:1234>. You should see _Hello World from Booyah_ written in purple.
+7. Open the developer tools to see the JavaScript console. You should see _Hello from TypeScript_ written there.
+
+Parcel will automatically reload when we save the files, so you can play around with modifying the CSS, HTML or TypeScript already.
+
+### Create our first Booyah chip
+
+Let's update our `app.ts` file to the following:
+
+```ts
+// Import Booyah dependencies
+import * as chip from "booyah/src/chip";
+import * as running from "booyah/src/running";
+
+function printHelloWorld() {
+  console.log("Hello world from Booyah");
+}
+
+// A Lambda chip runs an function just once and then terminates itself
+// A shorter version of this next line is `new chip.Lambda(() => console.log("Hello"))`;
+const helloWorldChip = new chip.Lambda(printHelloWorld);
+
+// Create a runner that runs the chip
+const runner = new running.Runner(helloWorldChip);
+
+// Start the chip. It will stop itself
+runner.start();
+```
+
+Parcel should auto-restart. If you open up the console you should see the message _Hello world from Booyah_ in the JavaScript console.
