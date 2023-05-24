@@ -185,3 +185,139 @@ runner.start();
 ```
 
 Parcel should auto-restart. If you open up the console you should see the message _Hello world from Booyah_ in the JavaScript console.
+
+### Running over multiple frames
+
+Now let's take a slightly more complicated example- an animation where we want to change something each frame. To make it super easy, we'll just write update random number on the screen each frame.
+
+First, as a "quality of life" improvement, let's update our `package.json` so we can just run `yarn start` instead of remembering the correct Parcel command.
+
+Put the following snippet into your `package.json` (don't copy the `...`):
+
+```json
+...
+  "source": "src/index.html",
+  "scripts": {
+    "start": "parcel",
+    "build": "parcel build"
+  },
+...
+```
+
+Now update your HTML file to include a spot where we will show the number:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Random Numbers Booyah Example</title>
+    <link rel="stylesheet" href="styles.scss" />
+    <script type="module" src="app.ts"></script>
+  </head>
+  <body>
+    <h1>Random Numbers Booyah Example</h1>
+
+    <h2 id="random-number"></h2>
+  </body>
+</html>
+```
+
+Finally, let's adapt our TypeScript file `app.ts`:
+
+```ts
+// Import Booyah dependencies
+import * as chip from "booyah/src/chip";
+import * as running from "booyah/src/running";
+
+// Generates random numbers and shows them on the web page
+class RandomNumberGenerator extends chip.ChipBase {
+  // The generator will create numbers between 0 and `_max`
+  constructor(private readonly _max: number = 100) {
+    super();
+  }
+
+  // Called on each tick
+  protected _onTick(): void {
+    // Pick the number
+    const number = Math.floor(Math.random() * this._max);
+
+    // Update the HTML document to show the number
+    const element = document.getElementById("random-number") as HTMLDivElement;
+    element.innerText = number.toString();
+  }
+}
+
+// Create a runner that runs the chip
+const runner = new running.Runner(new RandomNumberGenerator());
+
+// Start the chip.
+runner.start();
+```
+
+When you run this, with `yarn start`, you should see random numbers running quickly across your screen, to fast to read.
+
+Why? Because we are updating each frame (tick). So let's slow it down.
+
+### Sequences
+
+One way to do this is to modify our `RandomNumberGenerator` to check the time between each frame, and only modify it once the time has reached a certain level.
+
+But let's take advantage of Booyah's flow control mechanisms to make this easier on us, as well as more understandable.
+
+Here's the new code for `src/app.ts`:
+
+```ts
+// Import Booyah dependencies
+import * as chip from "booyah/src/chip";
+import * as running from "booyah/src/running";
+
+// Generates random numbers and shows them on the web page
+class RandomNumberGenerator extends chip.ChipBase {
+  // The generator will create numbers between 0 and `_max`
+  constructor(private readonly _max: number = 100) {
+    super();
+  }
+
+  // Called once on each activation
+  protected _onActivate(): void {
+    // Pick the number
+    const number = Math.floor(Math.random() * this._max);
+
+    // Update the HTML document to show the number
+    const element = document.getElementById("random-number") as HTMLDivElement;
+    element.innerText = number.toString();
+
+    // Terminate yourself
+    this.terminate();
+  }
+}
+
+// Our random number generator
+const rng = new RandomNumberGenerator();
+
+// A chip that waits for 1 second
+const wait = new chip.Wait(1000);
+
+// A chip that runs an infinite loop of random number generator followed by the wait
+const sequence = new chip.Sequence([rng, wait], { loop: true });
+
+// Create a runner that runs the chip
+const runner = new running.Runner(sequence);
+
+// Start the chip. It will stop itself
+runner.start();
+```
+
+You'll notice a few changes to `RandomNumberGenerator`:
+
+- The work of changing the random number is now done in `_onActivate()` instead of in `_onTick()`. This means that it will just be done once, instead of on each frame.
+- `_onActivate()` calls `this.terminate()`, stopping the chip.
+
+We also added a `Wait` chip that waits for a given amount of time. In this case, it's 1000 milliseconds, or 1 second.
+
+Finally, we put these two chips into a `Sequence`. A `Sequence` runs one chip at a time, running one after the previous one finishes. And we configured it here to run in a loop.
+
+So the sequence first activates the `RandomNumberGenerator`, which shows a new number and then terminates itself. The sequence will then move onto the `Wait`. Once the time is up, the `Wait` terminates itself, and the sequence moves back to the `RandomNumberGenerator`.
+
+This kind of flow control using chips is quite powerful, allowing us to compose different behaviors from a smaller amount of code.
