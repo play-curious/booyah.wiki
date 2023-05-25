@@ -108,7 +108,7 @@ The class `runner.Running` manages the game loop for you, calling `tick()` at re
 
 With the runner you can also set a root context that will be provided to the whole hierarchy. You might want to use a `ParallelEntity` at the root, to add children to the context.
 
-## Our first Booyah game
+## Hello Booyah
 
 Let's make our "Hello World" in Booyah.
 
@@ -186,7 +186,9 @@ runner.start();
 
 Parcel should auto-restart. If you open up the console you should see the message _Hello world from Booyah_ in the JavaScript console.
 
-### Running over multiple frames
+The final code for this example can be found at <https://github.com/play-curious/booyah/tree/master/examples/hello-world>
+
+## Running over multiple frames
 
 Now let's take a slightly more complicated example- an animation where we want to change something each frame. To make it super easy, we'll just write update random number on the screen each frame.
 
@@ -320,4 +322,88 @@ Finally, we put these two chips into a `Sequence`. A `Sequence` runs one chip at
 
 So the sequence first activates the `RandomNumberGenerator`, which shows a new number and then terminates itself. The sequence will then move onto the `Wait`. Once the time is up, the `Wait` terminates itself, and the sequence moves back to the `RandomNumberGenerator`.
 
-This kind of flow control using chips is quite powerful, allowing us to compose different behaviors from a smaller amount of code.
+### Parallel
+
+Let's try another basic flow control chip, called `Parallel`. It runs a number of chips at the same time. When all them are done, it terminates itself.
+
+In our example, we'll add a second random number that will be generated. Let's add it to our `src/index.html` page:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Random Numbers Booyah Example</title>
+    <link rel="stylesheet" href="styles.scss" />
+    <script type="module" src="app.ts"></script>
+  </head>
+  <body>
+    <h1>Random Numbers Booyah Example</h1>
+
+    <h2 id="random-number-1"></h2>
+    <h2 id="random-number-2"></h2>
+  </body>
+</html>
+```
+
+Next, we'll update `/src/app.ts` as so:
+
+```ts
+// Import Booyah dependencies
+import * as chip from "booyah/src/chip";
+import * as running from "booyah/src/running";
+
+// Generates random numbers and shows them on the web page
+class RandomNumberGenerator extends chip.ChipBase {
+  // The generator will create numbers between 0 and `_max`
+  constructor(
+    private readonly _elementId: string,
+    private readonly _max: number = 100
+  ) {
+    super();
+  }
+
+  // Called once on each activation
+  protected _onActivate(): void {
+    // Pick the number
+    const number = Math.floor(Math.random() * this._max);
+
+    // Update the HTML document to show the number
+    const element = document.getElementById(this._elementId) as HTMLDivElement;
+    element.innerText = number.toString();
+
+    // Terminate yourself
+    this.terminate();
+  }
+}
+
+// Our random number generator
+const rng1 = new RandomNumberGenerator("random-number-1");
+// Our random number generator
+const rng2 = new RandomNumberGenerator("random-number-2");
+
+// A chip that waits for 1 second
+const wait = new chip.Wait(1000);
+
+// Put the two random number generators in parallel
+const parallel = new chip.Parallel([rng1, rng2]);
+
+// A chip that runs an infinite loop of random number generators followed by the wait
+const sequence = new chip.Sequence([parallel, wait], { loop: true });
+
+// Create a runner that runs the chip
+const runner = new running.Runner(sequence);
+
+// Start the chip. It will stop itself
+runner.start();
+```
+
+We changed `RandomNumberGenerator` to take the element ID as the first argument, so we can instantiate multiple objects, each taking care of a different element.
+
+We put these two into a `Parallel` chip, so they will run at the same time, and put that into the sequence.
+
+When you reload, you should see two random numbers, changing at the same time.
+
+Hopefully these examples illustrate why using chips for flow control is quite powerful, allowing us to compose different behaviors from a smaller amount of code.
+
+The final code for this example can be seen at <https://github.com/play-curious/booyah/tree/master/examples/random-numbers>
