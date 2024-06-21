@@ -166,8 +166,8 @@ Let's update our `app.ts` file to the following:
 
 ```ts
 // Import Booyah dependencies
-import * as chip from "booyah/src/chip";
-import * as running from "booyah/src/running";
+import * as chip from "booyah/dist/chip";
+import * as running from "booyah/dist/running";
 
 function printHelloWorld() {
   console.log("Hello world from Booyah");
@@ -229,8 +229,8 @@ Finally, let's adapt our TypeScript file `app.ts`:
 
 ```ts
 // Import Booyah dependencies
-import * as chip from "booyah/src/chip";
-import * as running from "booyah/src/running";
+import * as chip from "booyah/dist/chip";
+import * as running from "booyah/dist/running";
 
 // Generates random numbers and shows them on the web page
 class RandomNumberGenerator extends chip.ChipBase {
@@ -271,8 +271,8 @@ Here's the new code for `src/app.ts`:
 
 ```ts
 // Import Booyah dependencies
-import * as chip from "booyah/src/chip";
-import * as running from "booyah/src/running";
+import * as chip from "booyah/dist/chip";
+import * as running from "booyah/dist/running";
 
 // Generates random numbers and shows them on the web page
 class RandomNumberGenerator extends chip.ChipBase {
@@ -350,8 +350,8 @@ Next, we'll update `/src/app.ts` as so:
 
 ```ts
 // Import Booyah dependencies
-import * as chip from "booyah/src/chip";
-import * as running from "booyah/src/running";
+import * as chip from "booyah/dist/chip";
+import * as running from "booyah/dist/running";
 
 // Generates random numbers and shows them on the web page
 class RandomNumberGenerator extends chip.ChipBase {
